@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành trình Toán học - Biến Cố</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .score-bump { animation: bump 0.3s ease-out; }
+        @keyframes bump { 0% { transform: scale(1); } 50% { transform: scale(1.3); color: #4ade80; } 100% { transform: scale(1); } }
+        .dice-spin { animation: spin 0.5s linear; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .coin-flip { animation: flip 0.6s ease-in-out; }
+        @keyframes flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(180deg) scale(1.2); } 100% { transform: rotateY(360deg) scale(1); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col text-slate-800">
+
+    <header class="bg-indigo-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+            <h1 class="text-xl font-bold flex items-center">
+                <i class="fa-solid fa-rocket mr-2 text-yellow-300"></i> Toán 7: Biến Cố
+            </h1>
+            
+            <!-- Bảng chỉ số (Stats) -->
+            <div class="flex space-x-4 bg-indigo-800 px-4 py-1.5 rounded-full border border-indigo-500 shadow-inner text-sm font-medium">
+                <div class="flex items-center text-yellow-300">
+                    <i class="fa-solid fa-star mr-1.5"></i> Điểm: <span id="globalScore" class="ml-1 text-lg font-bold">0</span>
+                </div>
+                <div class="w-px bg-indigo-500"></div>
+                <div class="flex items-center text-cyan-200">
+                    <i class="fa-solid fa-stopwatch mr-1.5"></i> Thời gian: <span id="globalTimer" class="ml-1 text-lg font-mono">00:00</span>
+                </div>
+            </div>
+
+            <!-- Điều hướng -->
+            <nav class="w-full md:w-auto flex space-x-1 md:space-x-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+                <button id="nav-overview" onclick="switchTab('overview')" class="tab-btn px-3 py-1.5 rounded text-sm whitespace-nowrap bg-indigo-700 font-bold" data-target="overview">1. Khởi động</button>
+                <button id="nav-theory" onclick="switchTab('theory')" class="tab-btn px-3 py-1.5 rounded text-sm whitespace-nowrap hover:bg-indigo-500 transition" data-target="theory">2. Lý thuyết</button>
+                <button id="nav-experiment" onclick="switchTab('experiment')" class="tab-btn px-3 py-1.5 rounded text-sm whitespace-nowrap hover:bg-indigo-500 transition opacity-50 cursor-not-allowed" data-target="experiment"><i class="fa-solid fa-lock mr-1 lock-icon"></i> 3. Thí nghiệm</button>
+                <button id="nav-quiz" onclick="switchTab('quiz')" class="tab-btn px-3 py-1.5 rounded text-sm whitespace-nowrap hover:bg-indigo-500 transition opacity-50 cursor-not-allowed" data-target="quiz"><i class="fa-solid fa-lock mr-1 lock-icon"></i> 4. Thử thách</button>
+                <button id="nav-summary" onclick="switchTab('summary')" class="tab-btn px-3 py-1.5 rounded text-sm whitespace-nowrap hover:bg-indigo-500 transition opacity-50 cursor-not-allowed" data-target="summary"><i class="fa-solid fa-lock mr-1 lock-icon"></i> 5. Tổng kết</button>
+            </nav>
+        </div>
+    </header>
+
+    <div id="toast" class="fixed bottom-4 right-4 text-white px-6 py-3 rounded-lg shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 z-50 font-bold flex items-center pointer-events-none bg-red-600">
+        <i class="fa-solid fa-lock mr-2" id="toast-icon"></i> 
+        <span id="toast-msg">Vui lòng hoàn thành trạm trước!</span>
+    </div>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
+        
+        <!-- TRẠM 1: KHỞI ĐỘNG -->
+        <section id="overview" class="tab-content active bg-white rounded-2xl shadow-md p-6 md:p-8 border-t-4 border-indigo-500">
+            <div class="text-center mb-6">
+                <img src="https://placehold.co/400x200/4f46e5/ffffff?text=Toan+7:+Bien+Co" alt="Biến Cố" class="mx-auto rounded-xl shadow-sm mb-4">
+                <h2 class="text-2xl font-bold text-indigo-700">Chào mừng các phi hành gia!</h2>
+                <p class="text-slate-600 mt-2">Hôm nay chúng ta sẽ cùng khám phá thế giới của các <strong>Biến cố</strong> trong Xác suất.</p>
+            </div>
+            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                <h3 class="font-bold text-indigo-800 mb-2"><i class="fa-solid fa-circle-info"></i> Nhiệm vụ của em:</h3>
+                <ul class="list-disc list-inside space-y-2 text-slate-700">
+                    <li>Tìm hiểu 3 loại biến cố cơ bản.</li>
+                    <li>Thực hiện 2 thí nghiệm thực tế.</li>
+                    <li>Vượt qua bài thử thách để giành điểm tuyệt đối.</li>
+                </ul>
+                <p class="mt-4 text-sm font-semibold text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> Chú ý: Em phải hoàn thành trạm trước mới có thể mở khóa trạm sau!</p>
+            </div>
+            <div class="mt-8 text-center">
+                <button onclick="switchTab('theory')" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 shadow-lg transition transform hover:-translate-y-1">Bắt đầu Hành trình <i class="fa-solid fa-arrow-right ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- TRẠM 2: LÝ THUYẾT -->
+        <section id="theory" class="tab-content bg-white rounded-2xl shadow-md p-6 md:p-8 border-t-4 border-amber-500">
+            <h2 class="text-2xl font-bold text-amber-600 mb-4"><i class="fa-solid fa-book-open"></i> Trạm 1: Tìm hiểu khái niệm</h2>
+            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-green-50 p-4 rounded-xl border border-green-200">
+                    <h3 class="font-bold text-green-700 text-lg">1. Biến cố Chắc chắn</h3>
+                    <p class="text-sm text-slate-600 mt-1">Là sự kiện <strong>chắc chắn</strong> sẽ xảy ra.</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                    <h3 class="font-bold text-red-700 text-lg">2. Biến cố Không thể</h3>
+                    <p class="text-sm text-slate-600 mt-1">Là sự kiện <strong>chắc chắn không bao giờ</strong> xảy ra.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                    <h3 class="font-bold text-blue-700 text-lg">3. Biến cố Ngẫu nhiên</h3>
+                    <p class="text-sm text-slate-600 mt-1">Là sự kiện <strong>có thể xảy ra hoặc không</strong> xảy ra.</p>
+                </div>
+            </div>
+
+            <!-- Bài tập mini -->
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-4">Em hãy phân loại các sự kiện sau:</h4>
+                <div class="space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between bg-white p-3 rounded shadow-sm border">
+                        <span class="text-sm font-medium mb-2 md:mb-0">a) Mặt trời mọc ở hướng Đông.</span>
+                        <select id="q_theory_1" class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-amber-500 focus:ring-amber-500 outline-none transition">
+                            <option value="">-- Chọn --</option>
+                            <option value="chắc chắn">Biến cố chắc chắn</option>
+                            <option value="không thể">Biến cố không thể</option>
+                            <option value="ngẫu nhiên">Biến cố ngẫu nhiên</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between bg-white p-3 rounded shadow-sm border">
+                        <span class="text-sm font-medium mb-2 md:mb-0">b) Rút thẻ từ bộ 52 lá được lá số 100.</span>
+                        <select id="q_theory_2" class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-amber-500 focus:ring-amber-500 outline-none transition">
+                            <option value="">-- Chọn --</option>
+                            <option value="chắc chắn">Biến cố chắc chắn</option>
+                            <option value="không thể">Biến cố không thể</option>
+                            <option value="ngẫu nhiên">Biến cố ngẫu nhiên</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between bg-white p-3 rounded shadow-sm border">
+                        <span class="text-sm font-medium mb-2 md:mb-0">c) Gieo con xúc xắc được mặt 6 chấm.</span>
+                        <select id="q_theory_3" class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-amber-500 focus:ring-amber-500 outline-none transition">
+                            <option value="">-- Chọn --</option>
+                            <option value="chắc chắn">Biến cố chắc chắn</option>
+                            <option value="không thể">Biến cố không thể</option>
+                            <option value="ngẫu nhiên">Biến cố ngẫu nhiên</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-5 text-center">
+                    <button id="btnCheckTheory" onclick="checkTheory()" class="bg-amber-500 text-white px-6 py-2.5 rounded-lg font-bold hover:bg-amber-600 shadow transition">Kiểm tra (+30đ)</button>
+                    <p id="theoryFeedback" class="mt-3 font-bold text-sm hidden"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-right">
+                <button id="btnNextFromTheory" onclick="switchTab('experiment')" class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-600 shadow-lg transition transform hover:-translate-y-1 hidden">Sang Phòng Thí Nghiệm <i class="fa-solid fa-flask ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- TRẠM 3: THÍ NGHIỆM -->
+        <section id="experiment" class="tab-content bg-white rounded-2xl shadow-md p-6 md:p-8 border-t-4 border-emerald-500">
+            <h2 class="text-2xl font-bold text-emerald-600 mb-2"><i class="fa-solid fa-flask"></i> Trạm 2: Phòng Thí Nghiệm</h2>
+            <p class="text-slate-600 mb-6 text-sm">Hãy thực hiện thao tác và hoàn thành báo cáo thí nghiệm nhé.</p>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Thí nghiệm 1: Xúc xắc -->
+                <div class="border-2 border-slate-100 rounded-xl p-5 bg-slate-50 relative">
+                    <div id="exp1-status" class="absolute top-3 right-3 text-2xl hidden"><i class="fa-solid fa-circle-check text-green-500"></i></div>
+                    <h3 class="font-bold text-lg mb-4 text-slate-800 text-center border-b pb-2">TN 1: Gieo Xúc Xắc</h3>
+                    
+                    <div class="flex flex-col items-center mb-6">
+                        <div id="dice-container" class="w-20 h-20 bg-white rounded-xl shadow-lg border-2 border-slate-200 flex items-center justify-center text-4xl mb-4 text-indigo-600">
+                            <i class="fa-solid fa-dice-one"></i>
+                        </div>
+                        <button onclick="rollDice()" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold hover:bg-indigo-200 transition text-sm">Gieo xúc xắc</button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">1. Gieo được mặt 7 chấm là biến cố:</label>
+                            <select id="q_exp1" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-emerald-500 outline-none">
+                                <option value="">-- Chọn --</option>
+                                <option value="C">Chắc chắn</option>
+                                <option value="K">Không thể</option>
+                                <option value="N">Ngẫu nhiên</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">2. Gieo được số chấm < 7 là biến cố:</label>
+                            <select id="q_exp2" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-emerald-500 outline-none">
+                                <option value="">-- Chọn --</option>
+                                <option value="C">Chắc chắn</option>
+                                <option value="K">Không thể</option>
+                                <option value="N">Ngẫu nhiên</option>
+                            </select>
+                        </div>
+                        <button id="btnExpDice" onclick="checkDiceQuiz()" class="w-full bg-emerald-500 text-white py-2.5 rounded-lg hover:bg-emerald-600 transition font-bold text-sm shadow">Nộp TN 1</button>
+                        <p id="dice-feedback" class="text-sm font-bold text-center hidden mt-2"></p>
+                    </div>
+                </div>
+
+                <!-- Thí nghiệm 2: Đồng xu -->
+                <div class="border-2 border-slate-100 rounded-xl p-5 bg-slate-50 relative">
+                    <div id="exp2-status" class="absolute top-3 right-3 text-2xl hidden"><i class="fa-solid fa-circle-check text-green-500"></i></div>
+                    <h3 class="font-bold text-lg mb-4 text-slate-800 text-center border-b pb-2">TN 2: Tung Đồng Xu</h3>
+                    
+                    <div class="flex flex-col items-center mb-6">
+                        <div id="coin-container" class="w-20 h-20 bg-yellow-400 rounded-full shadow-lg border-4 border-yellow-500 flex items-center justify-center text-2xl font-bold text-yellow-800 mb-4">
+                            Sấp
+                        </div>
+                        <button onclick="flipCoin()" class="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-lg font-bold hover:bg-yellow-200 transition text-sm">Tung đồng xu</button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">1. Tung được mặt Sấp là biến cố:</label>
+                            <select id="q_exp3" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-emerald-500 outline-none">
+                                <option value="">-- Chọn --</option>
+                                <option value="C">Chắc chắn</option>
+                                <option value="K">Không thể</option>
+                                <option value="N">Ngẫu nhiên</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">2. Tung được mặt Sấp hoặc Ngửa là biến cố:</label>
+                            <select id="q_exp4" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:border-emerald-500 outline-none">
+                                <option value="">-- Chọn --</option>
+                                <option value="C">Chắc chắn</option>
+                                <option value="K">Không thể</option>
+                                <option value="N">Ngẫu nhiên</option>
+                            </select>
+                        </div>
+                        <button id="btnExpCoin" onclick="checkCoinQuiz()" class="w-full bg-emerald-500 text-white py-2.5 rounded-lg hover:bg-emerald-600 transition font-bold text-sm shadow">Nộp TN 2</button>
+                        <p id="coin-feedback" class="text-sm font-bold text-center hidden mt-2"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-right">
+                <button id="btnNextFromExp" onclick="switchTab('quiz')" class="bg-pink-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-pink-600 shadow-lg transition transform hover:-translate-y-1 hidden">Vào Vòng Thử Thách <i class="fa-solid fa-fire ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- TRẠM 4: THỬ THÁCH -->
+        <section id="quiz" class="tab-content bg-white rounded-2xl shadow-md p-6 md:p-8 border-t-4 border-pink-500">
+            <h2 class="text-2xl font-bold text-pink-600 mb-2"><i class="fa-solid fa-fire"></i> Trạm 3: Thử Thách Cuối</h2>
+            <p class="text-slate-600 mb-6">Em hãy chọn đáp án đúng nhất cho các câu hỏi sau để ghi thêm 30 điểm nhé!</p>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Javascript will inject quiz here -->
+            </div>
+
+            <div class="mt-8 border-t pt-6 text-center">
+                <button id="btnSubmitQuiz" onclick="submitQuiz()" class="bg-pink-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-pink-600 shadow-lg transition transform hover:-translate-y-1">Nộp Bài Thử Thách</button>
+                <p id="quizFeedback" class="mt-4 font-bold text-lg hidden"></p>
+                <button id="btnNextFromQuiz" onclick="switchTab('summary')" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition hidden mx-auto">Xem Kết Quả Tổng Kết</button>
+            </div>
+        </section>
+
+        <!-- TRẠM 5: TỔNG KẾT -->
+        <section id="summary" class="tab-content bg-white rounded-2xl shadow-md p-8 border-t-4 border-blue-500 text-center">
+            <h2 class="text-3xl font-bold text-blue-600 mb-4"><i class="fa-solid fa-trophy text-yellow-400"></i> Hoàn thành xuất sắc!</h2>
+            <p class="text-lg text-slate-700 mb-6">Em đã hoàn thành chuyến hành trình khám phá về Biến Cố.</p>
+            
+            <div class="inline-block bg-blue-50 border-2 border-blue-200 rounded-2xl p-8 mb-6">
+                <p class="text-slate-500 font-medium mb-2">Tổng điểm của em</p>
+                <div class="text-6xl font-black text-blue-700 mb-2" id="final-score">0</div>
+                <p class="text-sm text-blue-500 font-bold">/ 100 Điểm tối đa</p>
+            </div>
+
+            <p class="text-slate-600 max-w-lg mx-auto">Kiến thức cần nhớ: Biến cố chắc chắn luôn xảy ra, biến cố không thể không bao giờ xảy ra, và biến cố ngẫu nhiên thì hên xui nhé!</p>
+        </section>
+    </main>
+
+    <script>
+        // --- QUẢN LÝ TRẠNG THÁI ---
+        let totalScore = 0;
+        let seconds = 0;
+        let timerInterval;
+
+        let unlockedTabs = { overview: true, theory: true, experiment: false, quiz: false, summary: false };
+        let theoryDone = false;
+        let exp1Done = false;
+        let exp2Done = false;
+        let quizDone = false;
+
+        // Dữ liệu câu hỏi trắc nghiệm
+        const quizData = [
+            {
+                q: "Trong hộp có 10 viên bi đỏ. Chọn ngẫu nhiên 1 viên bi. Biến cố 'Chọn được viên bi màu xanh' là:",
+                options: ["Biến cố chắc chắn", "Biến cố không thể", "Biến cố ngẫu nhiên"],
+                ans: 1
+            },
+            {
+                q: "Hôm nay là thứ Hai, ngày mai là thứ Ba. Đây là biến cố gì?",
+                options: ["Biến cố chắc chắn", "Biến cố không thể", "Biến cố ngẫu nhiên"],
+                ans: 0
+            },
+            {
+                q: "Tung một đồng xu 2 lần liên tiếp đều ra mặt Sấp. Đây là biến cố:",
+                options: ["Biến cố chắc chắn", "Biến cố không thể", "Biến cố ngẫu nhiên"],
+                ans: 2
+            }
+        ];
+
+        // Khởi chạy khi load trang
+        window.onload = () => {
+            startTimer();
+            renderQuiz();
+            switchTab('overview'); // Đảm bảo tab đầu được hiển thị
+        };
+
+        // --- CÁC HÀM TIỆN ÍCH ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const s = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('globalTimer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function addScore(points) {
+            totalScore += points;
+            const scoreEl = document.getElementById('globalScore');
+            scoreEl.innerText = totalScore;
+            document.getElementById('final-score').innerText = totalScore;
+            
+            // Hiệu ứng nảy số
+            scoreEl.classList.remove('score-bump');
+            void scoreEl.offsetWidth; // reset animation
+            scoreEl.classList.add('score-bump');
+        }
+
+        // Thay thế alert() bằng Toast
+        function showToast(msg, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            
+            // Đặt màu dựa trên loại thông báo
+            toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-2xl transform transition-all duration-300 z-50 font-bold flex items-center pointer-events-none text-white ${isSuccess ? 'bg-emerald-500' : 'bg-red-600'}`;
+            icon.className = `fa-solid mr-2 ${isSuccess ? 'fa-check-circle' : 'fa-lock'}`;
+            
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Mở khóa một Tab
+        function unlockTab(tabId) {
+            unlockedTabs[tabId] = true;
+            const btn = document.getElementById('nav-' + tabId);
+            if (btn) {
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                const lockIcon = btn.querySelector('.lock-icon');
+                if(lockIcon) lockIcon.remove();
+            }
+        }
+
+        // --- STREAMING_CHUNK: Logic Chuyển Tab ---
+        function switchTab(tabId) {
+            if (!unlockedTabs[tabId]) {
+                showToast("Em cần hoàn thành trạm trước để mở khóa trạm này nhé!", false);
+                return;
+            }
+
+            // Ẩn tất cả nội dung
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            // Bỏ active tất cả nút
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-700', 'font-bold');
+                if(!btn.classList.contains('opacity-50')) {
+                    btn.classList.add('hover:bg-indigo-500');
+                }
+            });
+
+            // Hiện tab được chọn
+            document.getElementById(tabId).classList.add('active');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if(activeBtn) {
+                activeBtn.classList.add('bg-indigo-700', 'font-bold');
+                activeBtn.classList.remove('hover:bg-indigo-500');
+            }
+
+            // Dừng timer nếu tới tổng kết
+            if(tabId === 'summary') {
+                clearInterval(timerInterval);
+            }
+        }
+
+        // --- STREAMING_CHUNK: Logic Lý Thuyết ---
+        function checkTheory() {
+            if(theoryDone) return;
+            
+            const a1 = document.getElementById('q_theory_1');
+            const a2 = document.getElementById('q_theory_2');
+            const a3 = document.getElementById('q_theory_3');
+            const fb = document.getElementById('theoryFeedback');
+
+            if (!a1.value || !a2.value || !a3.value) {
+                showToast("Em hãy chọn đáp án cho cả 3 câu nhé!", false);
+                return;
+            }
+
+            // Reset class
+            [a1, a2, a3].forEach(el => el.classList.remove('border-green-500', 'border-red-500'));
+
+            let pts = 0;
+            // Chấm điểm
+            if(a1.value === 'chắc chắn') { pts+=10; a1.classList.add('border-green-500'); } else { a1.classList.add('border-red-500'); }
+            if(a2.value === 'không thể') { pts+=10; a2.classList.add('border-green-500'); } else { a2.classList.add('border-red-500'); }
+            if(a3.value === 'ngẫu nhiên') { pts+=10; a3.classList.add('border-green-500'); } else { a3.classList.add('border-red-500'); }
+
+            fb.classList.remove('hidden', 'text-green-600', 'text-red-600', 'text-amber-600');
+
+            if(pts === 30) {
+                fb.innerHTML = '<i class="fa-solid fa-circle-check"></i> Xuất sắc! Em đã nắm vững định nghĩa. (+30đ)';
+                fb.classList.add('text-green-600');
+                addScore(30);
+                theoryDone = true;
+                
+                unlockTab('experiment');
+                showToast("Đã mở khóa Phòng Thí Nghiệm!", true);
+                
+                // Khóa input
+                [a1, a2, a3].forEach(el => el.disabled = true);
+                document.getElementById('btnCheckTheory').classList.add('hidden');
+                document.getElementById('btnNextFromTheory').classList.remove('hidden');
+            } else {
+                fb.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Em trả lời đúng ${pts/10}/3 câu. Hãy xem lại kỹ ô viền đỏ nhé!`;
+                fb.classList.add('text-amber-600');
+            }
+        }
+
+        // --- STREAMING_CHUNK: Logic Thí Nghiệm ---
+        const diceIcons = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
+        function rollDice() {
+            const el = document.getElementById('dice-container');
+            el.classList.remove('dice-spin');
+            void el.offsetWidth;
+            el.classList.add('dice-spin');
+            
+            setTimeout(() => {
+                const rand = Math.floor(Math.random() * 6);
+                el.innerHTML = `<i class="fa-solid ${diceIcons[rand]}"></i>`;
+            }, 250);
+        }
+
+        function flipCoin() {
+            const el = document.getElementById('coin-container');
+            el.classList.remove('coin-flip');
+            void el.offsetWidth;
+            el.classList.add('coin-flip');
+            
+            setTimeout(() => {
+                const isHead = Math.random() > 0.5;
+                el.innerText = isHead ? 'Sấp' : 'Ngửa';
+            }, 300);
+        }
+
+        function checkDiceQuiz() {
+            if(exp1Done) return;
+            const q1 = document.getElementById('q_exp1');
+            const q2 = document.getElementById('q_exp2');
+            const fb = document.getElementById('dice-feedback');
+
+            if (!q1.value || !q2.value) { showToast("Vui lòng trả lời cả 2 câu của TN1!", false); return; }
+
+            let pts = 0;
+            if (q1.value === 'K') pts += 10;
+            if (q2.value === 'C') pts += 10;
+
+            fb.classList.remove('hidden', 'text-emerald-600', 'text-amber-600', 'text-red-600');
+
+            if (pts === 20) {
+                fb.innerHTML = '<i class="fa-solid fa-check"></i> Chính xác! (+20đ)';
+                fb.classList.add('text-emerald-600');
+                addScore(20); 
+                exp1Done = true;
+                
+                document.getElementById('exp1-status').classList.remove('hidden');
+                q1.disabled = true; q2.disabled = true;
+                document.getElementById('btnExpDice').classList.add('hidden');
+                checkExperimentComplete();
+            } else {
+                fb.innerHTML = '<i class="fa-solid fa-xmark"></i> Suy nghĩ lại xem, xúc xắc cao nhất là 6 chấm thôi!';
+                fb.classList.add('text-red-600');
+            }
+        }
+
+        function checkCoinQuiz() {
+            if(exp2Done) return;
+            const q3 = document.getElementById('q_exp3');
+            const q4 = document.getElementById('q_exp4');
+            const fb = document.getElementById('coin-feedback');
+
+            if (!q3.value || !q4.value) { showToast("Vui lòng trả lời cả 2 câu của TN2!", false); return; }
+
+            let pts = 0;
+            if (q3.value === 'N') pts += 10;
+            if (q4.value === 'C') pts += 10;
+
+            fb.classList.remove('hidden', 'text-emerald-600', 'text-amber-600', 'text-red-600');
+
+            if (pts === 20) {
+                fb.innerHTML = '<i class="fa-solid fa-check"></i> Giỏi quá! (+20đ)';
+                fb.classList.add('text-emerald-600');
+                addScore(20); 
+                exp2Done = true;
+                
+                document.getElementById('exp2-status').classList.remove('hidden');
+                q3.disabled = true; q4.disabled = true;
+                document.getElementById('btnExpCoin').classList.add('hidden');
+                checkExperimentComplete();
+            } else {
+                fb.innerHTML = '<i class="fa-solid fa-xmark"></i> Chưa đúng rồi. Đồng xu rơi xuống chắc chắn phải có mặt Sấp hoặc Ngửa!'; 
+                fb.classList.add('text-red-600');
+            }
+        }
+
+        function checkExperimentComplete() {
+            if (exp1Done && exp2Done) {
+                unlockTab('quiz');
+                showToast("Đã mở khóa Vòng Thử Thách!", true);
+                document.getElementById('btnNextFromExp').classList.remove('hidden');
+            }
+        }
+
+        // --- STREAMING_CHUNK: Logic Bài Trắc nghiệm cuối ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            let html = '';
+            quizData.forEach((item, index) => {
+                html += `
+                <div class="bg-pink-50 p-4 rounded-xl border border-pink-100">
+                    <p class="font-bold text-slate-800 mb-3">Câu ${index + 1}: ${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, optIndex) => `
+                            <label class="flex items-center p-3 bg-white rounded-lg border cursor-pointer hover:bg-pink-100 transition quiz-option-label" data-q="${index}">
+                                <input type="radio" name="q${index}" value="${optIndex}" class="mr-3 w-4 h-4 text-pink-500 focus:ring-pink-500">
+                                <span class="text-sm font-medium">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function submitQuiz() {
+            if(quizDone) return;
+
+            // Kiểm tra đã làm hết chưa
+            let totalAnswered = 0;
+            quizData.forEach((_, index) => {
+                if(document.querySelector(`input[name="q${index}"]:checked`)) totalAnswered++;
+            });
+
+            if(totalAnswered < quizData.length) {
+                showToast(`Em mới trả lời ${totalAnswered}/${quizData.length} câu. Hãy hoàn thành hết nhé!`, false);
+                return;
+            }
+
+            let pts = 0;
+            quizData.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const labels = document.querySelectorAll(`label[data-q="${index}"]`);
+                
+                // Reset style
+                labels.forEach(l => l.classList.remove('bg-green-100', 'border-green-400', 'bg-red-100', 'border-red-400'));
+
+                if(selected && parseInt(selected.value) === q.ans) {
+                    pts += 10;
+                    selected.parentElement.classList.add('bg-green-100', 'border-green-400', 'font-bold');
+                } else if(selected) {
+                    selected.parentElement.classList.add('bg-red-100', 'border-red-400');
+                    // Hiện đáp án đúng
+                    const correctLabel = document.querySelector(`input[name="q${index}"][value="${q.ans}"]`).parentElement;
+                    correctLabel.classList.add('bg-green-100', 'border-green-400', 'font-bold');
+                }
+                
+                // Khóa input
+                document.querySelectorAll(`input[name="q${index}"]`).forEach(el => el.disabled = true);
+            });
+
+            addScore(pts);
+            quizDone = true;
+            
+            unlockTab('summary');
+            showToast("Chúc mừng em đã hoàn thành Thử Thách!", true);
+
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `Em đạt <span class="text-pink-600">${pts}/30</span> điểm ở phần này!`;
+            
+            document.getElementById('btnSubmitQuiz').classList.add('hidden');
+            document.getElementById('btnNextFromQuiz').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
